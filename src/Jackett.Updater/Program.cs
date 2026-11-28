@@ -349,6 +349,7 @@ namespace Jackett.Updater
                 "Definitions/btworld.yml",
                 "Definitions/btxpress.yml",
                 "Definitions/bulltorrent.yml",
+                "Definitions/bytepeer.yml",
                 "Definitions/carphunter.yml", // renamed to herobit #9494
                 "Definitions/cartoonchaos.yml",
                 "Definitions/casatorrent.yml", // renamed to teamctgame
@@ -612,6 +613,7 @@ namespace Jackett.Updater
                 "Definitions/mircrew.yml",
                 "Definitions/mkvcage.yml",
                 "Definitions/moecat.yml",
+                "Definitions/momentpt.yml",
                 "Definitions/mononokebt.yml",
                 "Definitions/monova.yml",
                 "Definitions/montorrent.yml",
@@ -854,6 +856,7 @@ namespace Jackett.Updater
                 "Definitions/torrentgalaxy.yml",
                 "Definitions/torrentgalaxyorg.yml", // renamed to torrentgalaxy
                 "Definitions/torrenthane.yml",
+                "Definitions/torrenthaven-api.yml",
                 "Definitions/torrenthr.yml", // // switch to *-API #16943
                 "Definitions/torrentkim.yml",
                 "Definitions/torrentland-api.yml",
