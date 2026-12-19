@@ -3,19 +3,27 @@ setlocal enabledelayedexpansion
 title Atualizador do Jackett (Custom Concurrency + FlareSolverrSharp)
 
 :: ========================================================
-:: 0. Verificacao de Privilegios de Administrador
-:: Necessario para parar/iniciar/configurar o servico Jackett
-:: e substituir os binarios em C:\ProgramData\Jackett
+:: 0. Verificacao segura de Administrador (com trava anti-loop)
 :: ========================================================
-net session >nul 2>&1
+set "NO_PAUSE=0"
+set "ALREADY_ELEVATED=0"
+for %%A in (%*) do (
+    if /I "%%~A"=="--no-pause" set "NO_PAUSE=1"
+    if /I "%%~A"=="--elevated" set "ALREADY_ELEVATED=1"
+)
+
+powershell -NoProfile -Command "if (([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { exit 0 } else { exit 1 }" >nul 2>&1
 if %ERRORLEVEL% neq 0 (
-    echo Solicitando privilegios de Administrador para gerenciar o servico do Jackett...
-    if "%~1"=="" (
-        powershell -NoProfile -Command "Start-Process '%~dpnx0' -Verb RunAs"
-    ) else (
-        powershell -NoProfile -Command "Start-Process '%~dpnx0' -ArgumentList '%*' -Verb RunAs"
+    if "!ALREADY_ELEVATED!"=="1" (
+        echo [ERRO] Privilegios de Administrador nao foram concedidos. Abortando para evitar loop.
+        if "!NO_PAUSE!"=="0" pause
+        exit /b 1
     )
-    exit /b
+    echo Solicitando privilegios de Administrador para gerenciar o servico do Jackett...
+    set "SELF_PATH=%~dpnx0"
+    set "SELF_ARGS=%*"
+    powershell -NoProfile -Command "Start-Process -FilePath 'cmd.exe' -ArgumentList ('/c \"\"' + $env:SELF_PATH + '\" --elevated ' + $env:SELF_ARGS + '\"') -Verb RunAs"
+    exit /b 0
 )
 
 echo ========================================================
@@ -34,7 +42,7 @@ set "FLARESOLVERR_DLL=%FLARESOLVERR_REPO%\src\FlareSolverrSharp\bin\Release\nets
 
 :: Detecta se o qBittorrent esta aberto para manter o servico ativo apenas quando necessario
 set "QBIT_RUNNING=0"
-powershell -NoProfile -Command "if (Get-Process -Name qbittorrent -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
+powershell -NoProfile -Command "if (Get-Process -Name qbittorrent -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }" >nul 2>&1
 if %ERRORLEVEL% equ 0 set "QBIT_RUNNING=1"
 
 :: ========================================================
@@ -43,7 +51,7 @@ if %ERRORLEVEL% equ 0 set "QBIT_RUNNING=1"
 if exist "%FLARESOLVERR_CSPROJ%" (
     echo [1/7] Sincronizando e compilando FlareSolverrSharp customizado...
     pushd "%FLARESOLVERR_REPO%"
-    for /f "tokens=*" %%f in ('git branch --show-current 2^>nul') do set FS_BRANCH=%%f
+    for /f "tokens=*" %%f in ('git branch --show-current 2^>nul') do set "FS_BRANCH=%%f"
     git fetch origin master --tags >nul 2>&1
     git merge origin/master --no-edit -m "merge: upstream updates from FlareSolverrSharp" >nul 2>&1
     if !ERRORLEVEL! neq 0 (
@@ -55,7 +63,7 @@ if exist "%FLARESOLVERR_CSPROJ%" (
     if !ERRORLEVEL! neq 0 (
         echo [ERRO] Falha ao compilar FlareSolverrSharp.
         popd
-        if "%~1"=="" pause
+        if "!NO_PAUSE!"=="0" pause
         exit /b 1
     )
     popd
@@ -64,8 +72,8 @@ if exist "%FLARESOLVERR_CSPROJ%" (
 :: ========================================================
 :: 2. Sincronizacao Git do Jackett (Upstream e Fork)
 :: ========================================================
-for /f "tokens=*" %%b in ('git branch --show-current 2^>nul') do set CURRENT_BRANCH=%%b
-if "!CURRENT_BRANCH!"=="" set CURRENT_BRANCH=feature/flaresolverr-max-concurrency-setting
+for /f "tokens=*" %%b in ('git branch --show-current 2^>nul') do set "CURRENT_BRANCH=%%b"
+if "!CURRENT_BRANCH!"=="" set "CURRENT_BRANCH=feature/flaresolverr-max-concurrency-setting"
 
 echo.
 echo [2/7] Sincronizando com o Jackett oficial (upstream/master)...
@@ -73,7 +81,7 @@ git fetch upstream master
 git merge upstream/master -m "merge: upstream updates" --no-edit
 if %ERRORLEVEL% neq 0 (
     echo [ERRO] Conflito no merge com o upstream. Resolva os conflitos antes de compilar.
-    if "%~1"=="" pause
+    if "!NO_PAUSE!"=="0" pause
     exit /b %ERRORLEVEL%
 )
 
@@ -111,7 +119,7 @@ if exist "%BUILD_DIR%" rmdir /s /q "%BUILD_DIR%"
 dotnet publish "%SERVER_CSPROJ%" -f !TARGET_TFM! -c Release -r win-x86 --no-self-contained -o "%BUILD_DIR%" /p:AssemblyVersion=!JACKETT_VER! /p:FileVersion=!JACKETT_VER! /p:Version=!JACKETT_VER!
 if %ERRORLEVEL% neq 0 (
     echo [ERRO] Falha na compilacao do Jackett.
-    if "%~1"=="" pause
+    if "!NO_PAUSE!"=="0" pause
     exit /b %ERRORLEVEL%
 )
 
@@ -140,7 +148,7 @@ for %%F in ("%BUILD_DIR%\*.dll") do (
         call :CopyWithFallback "%%~fF" "%DEST_DIR%\!DLL_NAME!"
         if !ERRORLEVEL! neq 0 (
             echo [ERRO] Falha ao copiar !DLL_NAME! para %DEST_DIR%.
-            if "%~1"=="" pause
+            if "!NO_PAUSE!"=="0" pause
             exit /b 1
         )
     )
@@ -150,7 +158,7 @@ if exist "%FLARESOLVERR_DLL%" (
     call :CopyWithFallback "%FLARESOLVERR_DLL%" "%DEST_DIR%\FlareSolverrSharp.dll"
     if !ERRORLEVEL! neq 0 (
         echo [ERRO] Falha ao copiar FlareSolverrSharp.dll customizada para %DEST_DIR%.
-        if "%~1"=="" pause
+        if "!NO_PAUSE!"=="0" pause
         exit /b 1
     )
 )
@@ -167,9 +175,7 @@ echo Validando inicializacao do Jackett na porta 9117...
 powershell -NoProfile -Command "Start-Service -Name Jackett -ErrorAction SilentlyContinue"
 net start Jackett >nul 2>&1
 
-powershell -NoProfile -Command ^
-    "$jackettOk = $false; for ($i=0; $i -lt 8; $i++) { try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:9117/UI/Dashboard' -UseBasicParsing -TimeoutSec 2; if ($r.StatusCode -eq 200) { $jackettOk = $true; break } } catch { Start-Sleep -Seconds 1 } }; " ^
-    "if ($jackettOk) { Write-Host '[OK] Jackett esta ativo e respondendo na porta 9117.' -ForegroundColor Green } else { Write-Host '[AVISO] Jackett ainda esta inicializando na porta 9117.' -ForegroundColor Yellow }"
+powershell -NoProfile -Command "$jackettOk = $false; for ($i=0; $i -lt 8; $i++) { try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:9117/UI/Dashboard' -UseBasicParsing -TimeoutSec 2; if ($r.StatusCode -eq 200) { $jackettOk = $true; break } } catch { Start-Sleep -Seconds 1 } }; if ($jackettOk) { Write-Host '[OK] Jackett esta ativo e respondendo na porta 9117.' -ForegroundColor Green } else { Write-Host '[AVISO] Jackett ainda esta inicializando na porta 9117.' -ForegroundColor Yellow }"
 
 if "!QBIT_RUNNING!"=="0" (
     echo qBittorrent nao esta aberto. Parando Jackett apos validacao (abrira automaticamente com o qBittorrent)...
@@ -185,7 +191,7 @@ echo ========================================================
 echo           Jackett atualizado com sucesso.
 echo ========================================================
 echo.
-if "%~1"=="" pause
+if "!NO_PAUSE!"=="0" pause
 exit /b 0
 
 :CopyWithFallback
