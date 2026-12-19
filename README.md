@@ -83,6 +83,7 @@ Prior versions of Jackett are no longer supported.
  * 1337x
  * 1TamilMV
  * 52BT
+ * 97D
  * ACG.RIP
  * Anibt
  * AniLibria
@@ -119,6 +120,7 @@ Prior versions of Jackett are no longer supported.
  * Mac Torrents Download
  * Magnet Cat
  * MagnetDownload
+ * Magnetissimo (Local DHT) [[site](https://github.com/sergiotapia/magnetissimo)]
  * MegaPeer
  * MejorTorrent
  * Mikan
@@ -152,7 +154,6 @@ Prior versions of Jackett are no longer supported.
  * TheRARBG
  * Tokyo Tosho
  * Torrent Downloads
- * Torrent[CORE]
  * torrent.by
  * torrent-pirat
  * Torrent9
@@ -160,7 +161,6 @@ Prior versions of Jackett are no longer supported.
  * TorrentDownload
  * TorrentGalaxyClone
  * TorrentKitty
- * TorrentProject2
  * Torrents.csv
  * Torrentsome (토렌트썸)
  * Torrenttip (토렌트팁)
@@ -229,7 +229,6 @@ Prior versions of Jackett are no longer supported.
  * RGFootball
  * RinTor
  * RiperAM
- * RUDUB (ex-BaibaKoTV)
  * Rustorka
  * RuTracker.org
  * seleZen
@@ -238,7 +237,6 @@ Prior versions of Jackett are no longer supported.
  * themixingbowl (TMB)
  * Toloka
  * TorrentMasters
- * TR4KER
  * TrahT
  * TribalMixes
  * UATorrent
@@ -269,7 +267,9 @@ Prior versions of Jackett are no longer supported.
  * alingPT
  * AlphaRatio (AR)
  * AmigosShareClub (ASC)
+ * Angel-of-Liberty
  * AnimeBytes (AB)
+ * AnimeCove (AC)
  * AnimeTorrents.ro (Anime Torrents Romania)
  * AnimeZ (AnimeTorrents)
  * AnimeWorld (AW)
@@ -307,6 +307,7 @@ Prior versions of Jackett are no longer supported.
  * BitTorrentFiles
  * BiTTuRK
  * BJ-Share (BJ) [![(invite needed)][inviteneeded]](#)
+ * BlueBird
  * BlueTorrents
  * BlurayTracker
  * Blutopia (BLU)
@@ -339,6 +340,7 @@ Prior versions of Jackett are no longer supported.
  * CrabPT (蟹黄堡)
  * CrazySpirits
  * CrnaBerza
+ * Crumbs [![(invite needed)][inviteneeded]](#)
  * cspt (财神)
  * cyanbug (大青虫)
  * CyclingArchiveClub [![(invite needed)][inviteneeded]](#)
@@ -348,7 +350,6 @@ Prior versions of Jackett are no longer supported.
  * Das Unerwartete (D-U)
  * DataScene (DS)
  * DaXiangJiao (大香蕉)
- * Deep-Water [![(invite needed)][inviteneeded]](#)
  * Depth Studio
  * DesiGaane (DG) [![(invite needed)][inviteneeded]](#)
  * DesiTorrents
@@ -476,7 +477,6 @@ Prior versions of Jackett are no longer supported.
  * Mansão dos Animes (MDAN)
  * March [![(invite needed)][inviteneeded]](#)
  * Matrix
- * Memphis
  * MeseVilág (Fairytale World)
  * MetalGuru [![(invite needed)][inviteneeded]](#)
  * MidnightScene
@@ -521,7 +521,6 @@ Prior versions of Jackett are no longer supported.
  * Peeratiko
  * PeerGarden
  * Peers.FM
- * Periodical [![(invite needed)][inviteneeded]](#)
  * Phoenix Project
  * PhoenixPT (凤凰PT)
  * PixelCove (Ultimate Gamer)
@@ -544,7 +543,7 @@ Prior versions of Jackett are no longer supported.
  * PTFiles (PTF)
  * PThome [![(invite needed)][inviteneeded]](#)
  * PTLGS [![(invite needed)][inviteneeded]](#)
- * PTSBAO (烧包) [![(invite needed)][inviteneeded]](#)
+ * PTSBAO (烧包)
  * PTSKIT
  * PTTey [![(invite needed)][inviteneeded]](#)
  * PTtime
@@ -601,6 +600,7 @@ Prior versions of Jackett are no longer supported.
  * Spirit of Revolution [![(invite needed)][inviteneeded]](#)
  * SportsCora
  * SportsCult
+ * SportsHD
  * SpringSunday (SSD) [![(invite needed)][inviteneeded]](#)
  * Stellarwinds
  * Superbits (SBS)
@@ -617,7 +617,6 @@ Prior versions of Jackett are no longer supported.
  * The Falling Angels (TFA)
  * The Geeks
  * The Kitchen (TK)
- * The New Heaven [![(invite needed)][inviteneeded]](#)
  * The New Retro
  * The Occult (TO)
  * The Old School (TOS)
@@ -685,6 +684,7 @@ Prior versions of Jackett are no longer supported.
  * XtremeBytes (TorrentSurf)
  * XWT-Classics
  * XWTorrents (XWT)
+ * YemaPT (野马) [![(invite needed)][inviteneeded]](#)
  * YggReborn
  * YUSCENE
  * Zappateers
@@ -896,7 +896,7 @@ For legacy ARM systems.
 2. Install libcurl:
    - Debian/Ubuntu: `apt-get install libcurl4-openssl-dev`
    - Redhat/Fedora: `yum install libcurl-devel`
-   - For other distributions, see the [Curl documentation](http://curl.haxx.se/dlwiz/?type=devel)
+   - For other distributions, see the [curl download page](https://curl.se/download.html)
 
 3. Download and extract the latest `Jackett.Binaries.Mono.tar.gz` from the [releases page](https://github.com/Jackett/Jackett/releases/latest)
 

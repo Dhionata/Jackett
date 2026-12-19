@@ -38,6 +38,7 @@ caps:
     - {id: 56, cat: PC/ISO, desc: "Austrumi"}
     - {id: 2012, cat: PC/ISO, desc: "AV Linux"}
     - {id: 51, cat: PC/ISO, desc: "AxOS"}
+    - {id: 62, cat: PC/ISO, desc: "B1ackOS"}
     - {id: 1231, cat: PC/ISO, desc: "Backbox"}
     - {id: 2219, cat: PC/ISO, desc: "BackSlash Linux"}
     - {id: 43, cat: PC/ISO, desc: "Basalt Linux"}
@@ -169,6 +170,7 @@ caps:
     - {id: 287, cat: PC/ISO, desc: "Kubuntu"}
     - {id: 2057, cat: PC/ISO, desc: "Kwort Linux"}
     - {id: 2058, cat: PC/ISO, desc: "Kxstudio"}
+    - {id: 53, cat: PC/ISO, desc: "LajtLinux"}
     - {id: 2258, cat: PC/ISO, desc: "Lakka"}
     - {id: 2176, cat: PC/ISO, desc: "LibreELEC"}
     - {id: 2061, cat: PC/ISO, desc: "LinHES"}
@@ -183,6 +185,7 @@ caps:
     - {id: 2191, cat: PC/ISO, desc: "Live Raizo"}
     - {id: 316, cat: PC/ISO, desc: "Livecd"}
     - {id: 1218, cat: PC/ISO, desc: "Lubuntu"}
+    - {id: 61, cat: PC/ISO, desc: "Lunar Linux"}
     - {id: 2068, cat: PC/ISO, desc: "LXLE"}
     - {id: 41, cat: PC/ISO, desc: "Lyra OS"}
     - {id: 2296, cat: PC/ISO, desc: "Mabox Linux"}
@@ -216,6 +219,7 @@ caps:
     - {id: 391, cat: PC/ISO, desc: "Nst"}
     - {id: 2086, cat: PC/ISO, desc: "Nutyx"}
     - {id: 2240, cat: PC/ISO, desc: "Obarun"}
+    - {id: 57, cat: PC/ISO, desc: "Omarchy"}
     - {id: 2211, cat: PC/ISO, desc: "Omarine"}
     - {id: 401, cat: PC/ISO, desc: "OpenBSD"}
     - {id: 2089, cat: PC/ISO, desc: "Openelec"}
@@ -242,6 +246,7 @@ caps:
     - {id: 429, cat: PC/ISO, desc: "Pentoo"}
     - {id: 430, cat: PC/ISO, desc: "Peppermint"}
     - {id: 432, cat: PC/ISO, desc: "Pfsense"}
+    - {id: 54, cat: PC/ISO, desc: "PH4NTXM"}
     - {id: 2233, cat: PC/ISO, desc: "PI MusicBox"}
     - {id: 2101, cat: PC/ISO, desc: "Pinguy OS"}
     - {id: 2102, cat: PC/ISO, desc: "Pisi Linux"}
@@ -253,10 +258,12 @@ caps:
     - {id: 2107, cat: PC/ISO, desc: "Porteus Kiosk"}
     - {id: 2209, cat: PC/ISO, desc: "PrimTux"}
     - {id: 2247, cat: PC/ISO, desc: "Project Trident"}
+    - {id: 59, cat: PC/ISO, desc: "Proton OS"}
     - {id: 1230, cat: PC/ISO, desc: "Proxmox"}
     - {id: 452, cat: PC/ISO, desc: "Puppy"}
     - {id: 2221, cat: PC/ISO, desc: "PureOS"}
     - {id: 2108, cat: PC/ISO, desc: "Q4OS"}
+    - {id: 58, cat: PC/ISO, desc: "Quarkos"}
     - {id: 2109, cat: PC/ISO, desc: "Qubes"}
     - {id: 455, cat: PC/ISO, desc: "Quirky"}
     - {id: 2180, cat: PC/ISO, desc: "RancherOS"}
@@ -278,6 +285,7 @@ caps:
     - {id: 32, cat: PC/ISO, desc: "Rocky Linux"}
     - {id: 1223, cat: PC/ISO, desc: "Rosa"}
     - {id: 2117, cat: PC/ISO, desc: "Runtu"}
+    - {id: 60, cat: PC/ISO, desc: "RuscaLinux"}
     - {id: 14, cat: PC/ISO, desc: "Sabayon"}
     - {id: 2118, cat: PC/ISO, desc: "Salentos"}
     - {id: 477, cat: PC/ISO, desc: "Salix"}
@@ -294,6 +302,7 @@ caps:
     - {id: 495, cat: PC/ISO, desc: "Slackware"}
     - {id: 499, cat: PC/ISO, desc: "Slax"}
     - {id: 2303, cat: PC/ISO, desc: "Slimbook OS"}
+    - {id: 55, cat: PC/ISO, desc: "Sloth OS"}
     - {id: 2124, cat: PC/ISO, desc: "SmartOS"}
     - {id: 2125, cat: PC/ISO, desc: "Smeserver"}
     - {id: 505, cat: PC/ISO, desc: "Smoothwall Express"}

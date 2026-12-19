@@ -322,7 +322,6 @@ namespace Jackett.Updater
                 "Definitions/bitstream.yml",
                 "Definitions/bittorrentam.yml",
                 "Definitions/blubits.yml",
-                "Definitions/bluebird.yml",
                 "Definitions/bluesbrothers.yml",
                 "Definitions/blutopia.yml", // switch to *-API #8682
                 "Definitions/bolly-api.yml",
@@ -387,6 +386,7 @@ namespace Jackett.Updater
                 "Definitions/darmowetorenty.yml", // migrated to C#
                 "Definitions/datascene.yml", // switch to *-API #8682
                 "Definitions/datatalli.yml",
+                "Definitions/deep-water-api.yml",
                 "Definitions/demonoid-clone.yml",
                 "Definitions/demonoid.yml",
                 "Definitions/demonsite.yml",
@@ -606,6 +606,7 @@ namespace Jackett.Updater
                 "Definitions/mediamaatjes.yml",
                 "Definitions/megabliz.yml",
                 "Definitions/megamixtracker.yml",
+                "Definitions/memphis.yml",
                 "Definitions/mendigosdaweb.yml",
                 "Definitions/metal-iplay-ro.yml", // renamed to romanianmetaltorrents
                 "Definitions/metalwrks.yml",
@@ -671,6 +672,7 @@ namespace Jackett.Updater
                 "Definitions/partis.yml",
                 "Definitions/passionetorrent.yml",
                 "Definitions/peerjunkies.yml",
+                "Definitions/periodical.yml",
                 "Definitions/pignetwork.yml",
                 "Definitions/piratadigital.yml",
                 "Definitions/piratbit.yml",
@@ -740,6 +742,7 @@ namespace Jackett.Updater
                 "Definitions/rptorrents.yml",
                 "Definitions/rptscene-api.yml", // changed engine, new indexer rptscene #5368
                 "Definitions/rptscene.yml",
+                "Definitions/rudub.yml",
                 "Definitions/runtheframes-api.yml",
                 "Definitions/rus-media.yml",
                 "Definitions/satclubbing.yml",
@@ -816,6 +819,7 @@ namespace Jackett.Updater
                 "Definitions/thehorrorcharnel.yml",
                 "Definitions/theleachzone.yml", // switch to *-API #11185
                 "Definitions/themoviecave.yml",
+                "Definitions/thenewheaven.yml",
                 "Definitions/thepiratedship.yml",
                 "Definitions/theparadiese.yml",
                 "Definitions/therebels-api.yml",
@@ -849,6 +853,7 @@ namespace Jackett.Updater
                 "Definitions/torrentavenue-api.yml", // renamed to torrenthaven #16892
                 "Definitions/torrentbomb.yml",
                 "Definitions/torrentcontrol.yml",
+                "Definitions/torrentcore.yml",
                 "Definitions/torrentcouch.yml",
                 "Definitions/torrentdb.yml",
                 "Definitions/torrentfactory.yml",
@@ -866,6 +871,7 @@ namespace Jackett.Updater
                 "Definitions/torrentoyunindir.yml",
                 "Definitions/torrentparadise.yml",
                 "Definitions/torrentproject.yml",
+                "Definitions/torrentproject2.yml",
                 "Definitions/torrentqq.yml",
                 "Definitions/torrentquest.yml",
                 "Definitions/torrentrex.yml",
@@ -893,6 +899,7 @@ namespace Jackett.Updater
                 "Definitions/tosky.yml",
                 "Definitions/totallykids.yml",
                 "Definitions/totheglorycookie.yml", // renamed totheglory2fa
+                "Definitions/tr4ker.yml",
                 "Definitions/trackeros-api.yml",
                 "Definitions/trackeros.yml", // switch to *-API #12808
                 "Definitions/trellas.yml", // renamed to magico

@@ -1,10 +1,10 @@
 @echo off
 setlocal enabledelayedexpansion
-title Atualizador do Jackett (Custom Concurrency)
+title Atualizador do Jackett (Custom Concurrency + FlareSolverrSharp)
 
 :: ========================================================
 :: 0. Verificacao de Privilegios de Administrador
-:: Necessario para parar/iniciar o servico Windows do Jackett
+:: Necessario para parar/iniciar/configurar o servico Jackett
 :: e substituir os binarios em C:\ProgramData\Jackett
 :: ========================================================
 net session >nul 2>&1
@@ -24,14 +24,51 @@ echo ========================================================
 echo.
 
 cd /d "C:\Users\xiyun\repos\Jackett"
+set "REPO_DIR=C:\Users\xiyun\repos\Jackett"
+set "BUILD_DIR=%REPO_DIR%\build_output"
+set "DEST_DIR=C:\ProgramData\Jackett"
+set "SERVER_CSPROJ=%REPO_DIR%\src\Jackett.Server\Jackett.Server.csproj"
+set "FLARESOLVERR_REPO=C:\Users\xiyun\repos\FlareSolverrSharp"
+set "FLARESOLVERR_CSPROJ=%FLARESOLVERR_REPO%\src\FlareSolverrSharp\FlareSolverrSharp.csproj"
+set "FLARESOLVERR_DLL=%FLARESOLVERR_REPO%\src\FlareSolverrSharp\bin\Release\netstandard2.0\FlareSolverrSharp.dll"
+
+:: Detecta se o qBittorrent esta aberto para manter o servico ativo apenas quando necessario
+set "QBIT_RUNNING=0"
+powershell -NoProfile -Command "if (Get-Process -Name qbittorrent -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
+if %ERRORLEVEL% equ 0 set "QBIT_RUNNING=1"
 
 :: ========================================================
-:: 1. Sincronizacao Git (Upstream e Repositorio Pessoal)
+:: 1. Sincronizacao e Compilacao do FlareSolverrSharp (Custom)
+:: ========================================================
+if exist "%FLARESOLVERR_CSPROJ%" (
+    echo [1/7] Sincronizando e compilando FlareSolverrSharp customizado...
+    pushd "%FLARESOLVERR_REPO%"
+    for /f "tokens=*" %%f in ('git branch --show-current 2^>nul') do set FS_BRANCH=%%f
+    git fetch origin master --tags >nul 2>&1
+    git merge origin/master --no-edit -m "merge: upstream updates from FlareSolverrSharp" >nul 2>&1
+    if !ERRORLEVEL! neq 0 (
+        echo [AVISO] Conflito ou pendencia no merge de FlareSolverrSharp; compilando estado atual...
+    ) else (
+        if not "!FS_BRANCH!"=="" git push myfork !FS_BRANCH! >nul 2>&1
+    )
+    dotnet build "%FLARESOLVERR_CSPROJ%" -c Release
+    if !ERRORLEVEL! neq 0 (
+        echo [ERRO] Falha ao compilar FlareSolverrSharp.
+        popd
+        if "%~1"=="" pause
+        exit /b 1
+    )
+    popd
+)
+
+:: ========================================================
+:: 2. Sincronizacao Git do Jackett (Upstream e Fork)
 :: ========================================================
 for /f "tokens=*" %%b in ('git branch --show-current 2^>nul') do set CURRENT_BRANCH=%%b
 if "!CURRENT_BRANCH!"=="" set CURRENT_BRANCH=feature/flaresolverr-max-concurrency-setting
 
-echo [1/6] Sincronizando com o Jackett oficial (upstream/master)...
+echo.
+echo [2/7] Sincronizando com o Jackett oficial (upstream/master)...
 git fetch upstream master
 git merge upstream/master -m "merge: upstream updates" --no-edit
 if %ERRORLEVEL% neq 0 (
@@ -41,7 +78,7 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo.
-echo [2/6] Enviando atualizacoes para seu GitHub (origin/!CURRENT_BRANCH!)...
+echo [3/7] Enviando atualizacoes para seu GitHub (origin/!CURRENT_BRANCH!)...
 git push origin !CURRENT_BRANCH!
 if %ERRORLEVEL% neq 0 (
     echo [AVISO] Falha ao enviar para o GitHub. Verifique credenciais ou conexao de rede.
@@ -50,92 +87,102 @@ if %ERRORLEVEL% neq 0 (
 )
 
 :: ========================================================
-:: 2. Deteccao de Versao e Compilacao do Jackett
+:: 3. Deteccao de Versao e Compilacao do Jackett
 :: ========================================================
 echo.
-echo [3/6] Detectando versao do Jackett...
-for /f "tokens=*" %%v in ('powershell -NoProfile -Command "try { ([System.Reflection.AssemblyName]::GetAssemblyName('C:\ProgramData\Jackett\JackettService.dll')).Version.ToString() } catch { '0.24.2981.0' }"') do set JACKETT_VER=%%v
-if "!JACKETT_VER!"=="" set JACKETT_VER=0.24.2981.0
+echo [4/7] Detectando versao e TargetFramework do Jackett...
+set "JACKETT_VER=0.25.0.0"
+set "TARGET_TFM=net10.0"
+set "INSTALLED_TFM="
+for /f "tokens=1,* delims==" %%A in ('powershell -NoProfile -Command "$ver='0.25.0.0'; try { $ver = ([System.Reflection.AssemblyName]::GetAssemblyName('%DEST_DIR%\JackettService.dll')).Version.ToString() } catch {}; $tfm='net10.0'; try { [xml]$p = Get-Content '%SERVER_CSPROJ%'; $found = (@($p.Project.PropertyGroup.TargetFrameworks) + @($p.Project.PropertyGroup.TargetFramework)) -join ';' -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^net\d+\.\d+$' } | Sort-Object { [version]($_ -replace '^net','') } -Descending | Select-Object -First 1; if ($found) { $tfm = $found } } catch {}; $inst=''; try { $inst = (Get-Content '%DEST_DIR%\JackettConsole.runtimeconfig.json' -Raw | ConvertFrom-Json).runtimeOptions.tfm } catch {}; Write-Output ('JACKETT_VER=' + $ver); Write-Output ('TARGET_TFM=' + $tfm); Write-Output ('INSTALLED_TFM=' + $inst)"') do (
+    set "%%A=%%B"
+)
 echo Versao detectada: !JACKETT_VER!
+echo Framework alvo  : !TARGET_TFM!
+if not "!INSTALLED_TFM!"=="" (
+    if /I not "!INSTALLED_TFM!"=="!TARGET_TFM!" (
+        echo [AVISO] Runtime instalado em %DEST_DIR% usa !INSTALLED_TFM!, mas o codigo-fonte alvo e !TARGET_TFM!.
+    )
+)
 
 echo.
-echo [4/6] Compilando Jackett (win-x86 Release) com versao !JACKETT_VER!...
-dotnet publish src/Jackett.Server/Jackett.Server.csproj -f net9.0 -c Release -r win-x86 --no-self-contained -o "C:\Users\xiyun\repos\Jackett\build_output" /p:AssemblyVersion=!JACKETT_VER! /p:FileVersion=!JACKETT_VER! /p:Version=!JACKETT_VER!
+echo [5/7] Compilando Jackett (!TARGET_TFM! win-x86 Release) com versao !JACKETT_VER!...
+if exist "%BUILD_DIR%" rmdir /s /q "%BUILD_DIR%"
+dotnet publish "%SERVER_CSPROJ%" -f !TARGET_TFM! -c Release -r win-x86 --no-self-contained -o "%BUILD_DIR%" /p:AssemblyVersion=!JACKETT_VER! /p:FileVersion=!JACKETT_VER! /p:Version=!JACKETT_VER!
 if %ERRORLEVEL% neq 0 (
-    echo [ERRO] Falha na compilacao do Jackett!
+    echo [ERRO] Falha na compilacao do Jackett.
     if "%~1"=="" pause
     exit /b %ERRORLEVEL%
 )
 
 :: ========================================================
-:: 3. Parada Segura do Servico do Windows e Processos
+:: 4. Parada Segura do Servico e Configuracao de Controle (Manual + ACL)
 :: ========================================================
 echo.
-echo [5/6] Parando servico do Windows e processos do Jackett...
+echo [6/7] Parando servico e configurando inicio sob demanda (Manual) + permissoes para o launcher...
 powershell -NoProfile -Command "Stop-Service -Name Jackett -Force -ErrorAction SilentlyContinue; Stop-Process -Name Jackett*, jackett* -Force -ErrorAction SilentlyContinue"
 net stop Jackett /y >nul 2>&1
-
-:: Aguarda liberacao completa dos locks de arquivos
 timeout /t 3 /nobreak >nul
 
+:: Configura o servico como Manual (so abre com o qBittorrent) e permite Start/Stop por usuarios interativos (IU)
+sc.exe config Jackett start= demand >nul 2>&1
+sc.exe sdset Jackett "D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPWPDTLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)" >nul 2>&1
+
 :: ========================================================
-:: 4. Substituicao dos Binarios e Arquivos WebUI
+:: 5. Substituicao Completa dos Binarios, Dependencias e WebUI
 :: ========================================================
 echo.
-echo [6/6] Copiando binarios, dependencias e arquivos da WebUI...
-set BUILD_DIR=C:\Users\xiyun\repos\Jackett\build_output
-set DEST_DIR=C:\ProgramData\Jackett
-set FLARESOLVERR_DLL=C:\Users\xiyun\repos\FlareSolverrSharp\src\FlareSolverrSharp\bin\Release\netstandard1.3\FlareSolverrSharp.dll
+echo [7/7] Copiando binarios, dependencias atualizadas e WebUI...
 
-for %%F in (Jackett.Common.dll JackettConsole.dll AngleSharp.dll AngleSharp.Xml.dll Polly.dll Polly.Core.dll DateTimeRoutines.dll YamlDotNet.dll) do (
-    if exist "!BUILD_DIR!\%%F" (
-        call :CopyWithFallback "!BUILD_DIR!\%%F" "!DEST_DIR!\%%F"
+for %%F in ("%BUILD_DIR%\*.dll") do (
+    set "DLL_NAME=%%~nxF"
+    if /I not "!DLL_NAME!"=="JackettService.dll" if /I not "!DLL_NAME!"=="JackettTray.dll" if /I not "!DLL_NAME!"=="JackettUpdater.dll" (
+        call :CopyWithFallback "%%~fF" "%DEST_DIR%\!DLL_NAME!"
         if !ERRORLEVEL! neq 0 (
-            echo [ERRO] Falha ao copiar %%F para !DEST_DIR!.
+            echo [ERRO] Falha ao copiar !DLL_NAME! para %DEST_DIR%.
             if "%~1"=="" pause
             exit /b 1
         )
     )
 )
 
-if exist "!FLARESOLVERR_DLL!" (
-    call :CopyWithFallback "!FLARESOLVERR_DLL!" "!DEST_DIR!\FlareSolverrSharp.dll"
+if exist "%FLARESOLVERR_DLL%" (
+    call :CopyWithFallback "%FLARESOLVERR_DLL%" "%DEST_DIR%\FlareSolverrSharp.dll"
     if !ERRORLEVEL! neq 0 (
-        echo [ERRO] Falha ao copiar FlareSolverrSharp.dll para !DEST_DIR!.
+        echo [ERRO] Falha ao copiar FlareSolverrSharp.dll customizada para %DEST_DIR%.
         if "%~1"=="" pause
         exit /b 1
     )
 )
 
-copy /Y "C:\Users\xiyun\repos\Jackett\src\Jackett.Common\Content\custom.js" "!DEST_DIR!\Content\custom.js" >nul
-copy /Y "C:\Users\xiyun\repos\Jackett\src\Jackett.Common\Content\index.html" "!DEST_DIR!\Content\index.html" >nul
-if /I not "%~dpnx0"=="!DEST_DIR!\atualizar_jackett.bat" copy /Y "%~dpnx0" "!DEST_DIR!\atualizar_jackett.bat" >nul 2>&1
+copy /Y "%REPO_DIR%\src\Jackett.Common\Content\custom.js" "%DEST_DIR%\Content\custom.js" >nul
+copy /Y "%REPO_DIR%\src\Jackett.Common\Content\index.html" "%DEST_DIR%\Content\index.html" >nul
+if /I not "%~dpnx0"=="%DEST_DIR%\atualizar_jackett.bat" copy /Y "%~dpnx0" "%DEST_DIR%\atualizar_jackett.bat" >nul 2>&1
 
 :: ========================================================
-:: 5. Reinicializacao do Servico e Aplicacao de Bandeja
+:: 6. Validacao de Saude e Respeito ao Ciclo do qBittorrent
 :: ========================================================
 echo.
-echo Reiniciando servico do Windows Jackett...
+echo Validando inicializacao do Jackett na porta 9117...
 powershell -NoProfile -Command "Start-Service -Name Jackett -ErrorAction SilentlyContinue"
 net start Jackett >nul 2>&1
 
-if exist "C:\ProgramData\Jackett\JackettTray.exe" (
-    powershell -NoProfile -Command "if (-not (Get-Process -Name JackettTray -ErrorAction SilentlyContinue)) { Start-Process 'C:\ProgramData\Jackett\JackettTray.exe' }"
-)
-
-:: ========================================================
-:: 6. Validacao de Servico e Integracao com Byparr
-:: ========================================================
-echo.
-echo Validando servicos e comunicacao...
 powershell -NoProfile -Command ^
-    "$jackettOk = $false; for ($i=0; $i -lt 5; $i++) { try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:9117/UI/Dashboard' -UseBasicParsing -TimeoutSec 2; if ($r.StatusCode -eq 200) { $jackettOk = $true; break } } catch { Start-Sleep -Seconds 1 } }; " ^
-    "if ($jackettOk) { Write-Host '[OK] Jackett esta ativo e respondendo na porta 9117.' -ForegroundColor Green } else { Write-Host '[AVISO] Jackett ainda esta inicializando na porta 9117.' -ForegroundColor Yellow }; " ^
-    "try { $byparr = Invoke-RestMethod -Uri 'http://127.0.0.1:8191/config' -TimeoutSec 3; Write-Host ('[OK] Byparr (FlareSolverr) conectado na porta 8191. Concorrencia: ' + $byparr.maxConcurrency) -ForegroundColor Green } catch { Write-Host '[AVISO] Byparr nao respondeu na porta 8191. Verifique se o Byparr esta em execucao.' -ForegroundColor Yellow }"
+    "$jackettOk = $false; for ($i=0; $i -lt 8; $i++) { try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:9117/UI/Dashboard' -UseBasicParsing -TimeoutSec 2; if ($r.StatusCode -eq 200) { $jackettOk = $true; break } } catch { Start-Sleep -Seconds 1 } }; " ^
+    "if ($jackettOk) { Write-Host '[OK] Jackett esta ativo e respondendo na porta 9117.' -ForegroundColor Green } else { Write-Host '[AVISO] Jackett ainda esta inicializando na porta 9117.' -ForegroundColor Yellow }"
+
+if "!QBIT_RUNNING!"=="0" (
+    echo qBittorrent nao esta aberto. Parando Jackett apos validacao (abrira automaticamente com o qBittorrent)...
+    powershell -NoProfile -Command "Stop-Service -Name Jackett -Force -ErrorAction SilentlyContinue; Stop-Process -Name JackettTray -Force -ErrorAction SilentlyContinue"
+) else (
+    if exist "%DEST_DIR%\JackettTray.exe" (
+        powershell -NoProfile -Command "if (-not (Get-Process -Name JackettTray -ErrorAction SilentlyContinue)) { Start-Process '%DEST_DIR%\JackettTray.exe' }"
+    )
+)
 
 echo.
 echo ========================================================
-echo           Jackett atualizado com sucesso!
+echo           Jackett atualizado com sucesso.
 echo ========================================================
 echo.
 if "%~1"=="" pause
